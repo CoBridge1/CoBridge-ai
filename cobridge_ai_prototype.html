@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#145da0">
+<title>CoBridge AI | Communication Without Barriers</title>
+<style>
+:root{--blue:#145da0;--blue2:#2379c9;--pale:#edf5ff;--ink:#16324f;--muted:#61758b;--white:#fff;--line:#dce8f5}
+*{box-sizing:border-box}body{margin:0;background:#f5f9fe;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#104c86,#2379c9);color:white;padding:24px 18px 30px;border-radius:0 0 26px 26px}
+.top{max-width:850px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:23px;font-weight:800;letter-spacing:.2px}.tag{font-size:13px;opacity:.9;margin-top:3px}
+.pill{font-size:11px;border:1px solid #ffffff80;border-radius:30px;padding:7px 10px}
+main{max-width:850px;margin:22px auto;padding:0 16px 36px}
+h1{font-size:23px;margin:0 0 6px}p{line-height:1.5}.intro{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:white;border:1px solid var(--line);border-radius:16px;padding:17px 14px;text-align:left;min-height:126px;cursor:pointer;color:var(--ink);box-shadow:0 3px 12px #173e6410}
+.tile:active{transform:scale(.99)}.emoji{font-size:27px;display:block;margin-bottom:10px}.tile strong{display:block;font-size:15px}.tile small{display:block;color:var(--muted);margin-top:5px;line-height:1.35}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px;box-shadow:0 4px 18px #173e6410}
+.panel.show{display:block}.panel h2{font-size:20px;margin:0 0 8px}.note{background:var(--pale);border-radius:12px;padding:11px;color:#315c83;font-size:13px}
+label{display:block;font-weight:650;font-size:14px;margin:14px 0 6px}
+textarea,input{width:100%;padding:12px;border:1px solid #c9d9e9;border-radius:11px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:100px;resize:vertical}
+button.action{background:var(--blue);color:white;border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:650;margin:10px 7px 0 0;cursor:pointer}
+button.secondary{background:#eaf3fd;color:var(--blue)}
+.result{margin-top:13px;padding:13px;border-radius:12px;background:#f2f7fc;white-space:pre-wrap;min-height:42px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}header{padding-top:30px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🤝 CoBridge AI</div><div class="tag">Communication Without Barriers</div></div><div class="pill">IDI • Uganda</div></div></header>
+<main>
+<h1>Welcome to CoBridge AI</h1>
+<p class="intro">Choose how you want to communicate. This is an early interactive prototype by Inclusive Development Initiative (IDI).</p>
+<div class="grid">
+<button class="tile" onclick="openTool('speechText')"><span class="emoji">🎙️</span><strong>Speech-to-Text</strong><small>Turn spoken words into text</small></button>
+<button class="tile" onclick="openTool('textSpeech')"><span class="emoji">🔊</span><strong>Text-to-Speech</strong><small>Read typed text aloud</small></button>
+<button class="tile" onclick="openTool('textSign')"><span class="emoji">🤟</span><strong>Text-to-Sign</strong><small>Explore the sign video library</small></button>
+<button class="tile" onclick="openTool('signText')"><span class="emoji">📷</span><strong>Sign-to-Text</strong><small>Explore sign recognition concept</small></button>
+<button class="tile" onclick="openTool('signSpeech')"><span class="emoji">🗣️</span><strong>Sign-to-Speech</strong><small>Explore sign-to-voice concept</small></button>
+<button class="tile" onclick="openTool('message')"><span class="emoji">💬</span><strong>Sign-to-Message</strong><small>Prepare and review a message</small></button>
+</div>
+<section id="panel" class="panel" aria-live="polite">
+<h2 id="toolTitle">Demo</h2><p id="toolDesc" class="note"></p>
+<div id="toolBody"></div>
+<button class="action secondary" onclick="closeTool()">Back to home</button>
+</section>
+<footer>Prototype only • AI sign translation is not yet implemented<br>Inclusive Development Initiative (IDI), Uganda</footer>
+</main>
+<script>
+const panel=document.getElementById('panel'), title=document.getElementById('toolTitle'), desc=document.getElementById('toolDesc'), body=document.getElementById('toolBody');
+function openTool(tool){
+ panel.classList.add('show'); body.innerHTML='';
+ const configs={
+ speechText:['Speech-to-Text','This demo uses your browser speech recognition if supported. Check the transcript before relying on it.'],
+ textSpeech:['Text-to-Speech','Your browser may read the text aloud. Voice availability depends on your device and browser.'],
+ textSign:['Text-to-Sign','This prototype does not yet contain a verified Uganda Sign Language video library. Try a sample phrase below.'],
+ signText:['Sign-to-Text','Sign recognition is not connected yet. This screen demonstrates the planned camera workflow; it does not interpret signs.'],
+ signSpeech:['Sign-to-Speech','Real sign-to-speech requires a validated Uganda Sign Language recognition model. This is a concept demonstration only.'],
+ message:['Sign-to-Message','Compose and review a message. No message is sent to WhatsApp or another platform from this prototype.']
+ };
+ title.textContent=configs[tool][0];desc.textContent=configs[tool][1];
+ if(tool==='speechText'){
+ body.innerHTML='<button class="action" id="listen">Start listening</button><button class="action secondary" id="stop">Stop</button><div class="result" id="out">Your transcript will appear here.</div>';
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){document.getElementById('out').textContent='Speech recognition is not available in this browser. Try a supported browser or use the text box in the messaging demo.';}
+ else{const rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript;document.getElementById('out').textContent=s};rec.onerror=e=>document.getElementById('out').textContent='Recognition error: '+e.error;document.getElementById('listen').onclick=()=>rec.start();document.getElementById('stop').onclick=()=>rec.stop();}
+ }
+ if(tool==='textSpeech'){
+ body.innerHTML='<label for="words">Type a message</label><textarea id="words" placeholder="Hello, how can I help you?"></textarea><button class="action" id="speak">Speak message</button><div class="result" id="out">Ready to read your message aloud.</div>';
+ document.getElementById('speak').onclick=()=>{let t=document.getElementById('words').value;if(!t)return; if(!('speechSynthesis'in window)){document.getElementById('out').textContent='Text-to-speech is not supported here.';return;}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));document.getElementById('out').textContent='Playing audio. This is browser text-to-speech, not sign translation.';};
+ }
+ if(tool==='textSign'){
+ body.innerHTML='<label for="phrase">Search a word or phrase</label><input id="phrase" placeholder="e.g. Good morning"><button class="action" id="search">Search demo library</button><div class="result" id="out">No verified USL videos have been added yet. IDI will add videos with Deaf signers and expert validation.</div>';
+ document.getElementById('search').onclick=()=>{let q=document.getElementById('phrase').value.trim();document.getElementById('out').textContent=q?'Search requested: “'+q+'”. A verified sign video is not yet available in this prototype.':'Please enter a word or phrase.';};
+ }
+ if(tool==='signText'||tool==='signSpeech'){
+ body.innerHTML='<div class="result">Planned workflow:<br>1. User gives camera permission.<br>2. User records a sign-language video.<br>3. A validated AI model analyses the signing.<br>4. The user reviews the suggested result.<br><br>Camera recognition and translation are not active in this prototype.</div><button class="action secondary" onclick="alert(\\'Camera recognition is not implemented in this demo.\\')">View demo status</button>';
+ }
+ if(tool==='message'){
+ body.innerHTML='<label for="msg">Compose your message</label><textarea id="msg" placeholder="Type the message you want to share..."></textarea><button class="action" id="review">Review message</button><button class="action secondary" id="copy">Copy message</button><div class="result" id="out">Your message preview will appear here. Nothing is sent automatically.</div>';
+ document.getElementById('review').onclick=()=>document.getElementById('out').textContent='Message preview:\\n'+document.getElementById('msg').value+'\\n\\nPlease check the message before sharing.';
+ document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('msg').value);document.getElementById('out').textContent='Copied. You can paste it into your messaging app.';}catch(e){document.getElementById('out').textContent='Please select and copy your message manually.';}};
+ }
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeTool(){panel.classList.remove('show');}
+</script>
+</body>
+</html>
